@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#172033">
+  <title>电气元件库存管理</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">E</span><div><strong>电气元件库存</strong><small>Electrical Inventory</small></div></div>
+  <div class="top-actions"><span id="connection" class="status">正在连接…</span><button id="adminBtn" class="btn btn-light">管理员设置</button></div>
+</header>
+<main class="container">
+  <section class="intro">
+    <div><p class="eyebrow">WAREHOUSE MANAGEMENT</p><h1>元件库存管理</h1><p class="muted">统一整理、查找和维护仓库电气元件</p></div>
+    <div class="summary"><div><span>元件种类</span><b id="itemCount">—</b></div><div><span>库存总数</span><b id="stockCount">—</b></div></div>
+  </section>
+  <section class="toolbar panel">
+    <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="搜索型号、品牌、类型或备注…"></label>
+    <select id="typeFilter"><option value="">全部类型</option></select>
+    <button id="addBtn" class="btn btn-primary" hidden>＋ 添加元件</button>
+    <button id="exportBtn" class="btn btn-secondary">导出备份</button>
+    <button id="refreshBtn" class="btn btn-secondary">刷新</button>
+  </section>
+  <div id="message" class="message" role="status"></div>
+  <section id="inventoryGrid" class="inventory-grid"></section>
+  <section id="emptyState" class="empty panel" hidden><div class="empty-icon">▤</div><h2>暂时没有找到元件</h2><p>可以尝试更换搜索关键词，或由管理员添加新元件。</p></section>
+  <footer>库存数据由 GitHub 仓库保存 · 网页由 GitHub Pages 提供</footer>
+</main>
+
+<dialog id="adminDialog" class="dialog">
+  <form method="dialog" class="dialog-head"><div><p class="eyebrow">ADMIN ACCESS</p><h2>管理员设置</h2></div><button class="icon-btn" aria-label="关闭">×</button></form>
+  <div class="dialog-body">
+    <div class="notice">此电脑的管理员授权只保存在当前浏览器中。不要在公共电脑上保存 Token。其他访问者无需授权即可查看公开库存。</div>
+    <label>GitHub 用户名<input id="ownerInput" autocomplete="username" placeholder="例如：your-github-name"></label>
+    <label>数据仓库名称<input id="repoInput" placeholder="例如：ElectricalInventoryData"></label>
+    <label>分支名称<input id="branchInput" value="main"></label>
+    <label>Fine-grained Token<input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <p class="hint">Token 需要对指定数据仓库具有 Contents: Read and write 权限。不要将 Token 发给其他人。</p>
+    <div class="row-actions"><button id="saveAdminBtn" type="button" class="btn btn-primary">保存并验证</button><button id="clearAdminBtn" type="button" class="btn btn-danger">清除此电脑授权</button></div>
+    <p id="adminStatus" class="hint"></p>
+    <hr>
+    <h3>首次配置说明</h3>
+    <ol class="instructions">
+      <li>创建一个 <b>Public</b> 数据仓库。</li>
+      <li>在仓库根目录创建 <code>inventory.json</code>，内容为 <code>{"version":1,"items":[]}</code>。</li>
+      <li>管理员在 GitHub 创建 Fine-grained Token，只授权这个数据仓库的 Contents 读写权限。</li>
+      <li>在本窗口填写用户名、仓库、分支和 Token。</li>
+    </ol>
+  </div>
+</dialog>
+
+<dialog id="itemDialog" class="dialog wide">
+  <form method="dialog" class="dialog-head"><div><p class="eyebrow">ITEM DETAILS</p><h2 id="itemDialogTitle">添加元件</h2></div><button class="icon-btn" aria-label="关闭">×</button></form>
+  <div class="dialog-body">
+    <input id="editId" type="hidden">
+    <div class="form-grid">
+      <label class="span-2">产品类型 <em>*</em><input id="itemType" required placeholder="例如：交流接触器、PLC、变频器"></label>
+      <label>产品品牌<input id="itemBrand" placeholder="例如：西门子、欧姆龙"></label>
+      <label>产品型号<input id="itemModel" placeholder="填写完整型号"></label>
+      <label>库存数量 <em>*</em><input id="itemQuantity" type="number" min="0" step="1" value="0" required></label>
+      <label>库存预警值<input id="itemThreshold" type="number" min="0" step="1" placeholder="选填"></label>
+      <label class="span-2">备注<textarea id="itemNotes" rows="3" placeholder="存放位置、成色、配件情况等"></textarea></label>
+      <label class="span-2">产品照片（可多选，保留原文件，不压缩）<input id="itemPhotos" type="file" accept="image/*" multiple><small class="hint">建议单张不超过 8 MB。已上传照片可在下方移除。</small></label>
+    </div>
+    <div id="photoPreview" class="photo-preview"></div>
+    <div class="row-actions"><button id="saveItemBtn" type="button" class="btn btn-primary">保存元件</button><button id="cancelItemBtn" type="button" class="btn btn-secondary">取消</button></div>
+    <p id="itemStatus" class="hint"></p>
+  </div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
